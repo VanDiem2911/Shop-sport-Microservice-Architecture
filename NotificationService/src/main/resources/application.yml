@@ -1,0 +1,28 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: notification-service
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: vandiem2004@gmail.com
+    password: scwr fssj gbhx uixp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+services:
+  order-service:
+    url: http://localhost:8083/api/v1/orders
+  auth-service:
+    url: http://localhost:8081/api/v1/auth

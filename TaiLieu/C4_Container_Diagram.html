@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportShop - C4 Container Diagram (Full Screen)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: auto;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .diagram-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .mermaid {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mermaid svg {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 98vh !important;
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'strict',
+            flowchart: {
+                htmlLabels: false,
+                useMaxWidth: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</head>
+<body>
+
+    <div class="diagram-wrapper">
+        <div class="mermaid">
+graph LR
+    %% Actors (Leftmost)
+    Customer["👤 Customer<br/>[Person]<br/><br/>Khách mua sắm sản phẩm thể thao"]:::actor
+    Admin["👤 Admin<br/>[Person]<br/><br/>Quản trị viên & chăm sóc khách hàng"]:::actor
+
+    %% Frontend & Gateway
+    subgraph Entry_Layer["Entry Layer"]
+        SPA["⚛️ Frontend Web App<br/>[Container: React SPA]<br/><br/>Giao diện ứng dụng người dùng & quản trị"]:::container
+        Gateway["⚙️ API Gateway<br/>[Container: Spring Cloud Gateway]<br/><br/>Định tuyến, xác thực JWT"]:::container
+    end
+
+    %% Services
+    subgraph Services["Microservices Layer"]
+        AuthService["🔒 Auth Service<br/>[Container: Spring Boot]<br/><br/>Xử lý đăng ký, đăng nhập & cấp JWT"]:::container
+        ProductService["📦 Product Service<br/>[Container: Spring Boot]<br/><br/>Quản lý danh mục, sản phẩm & tồn kho"]:::container
+        OrderService["🛒 Order Service<br/>[Container: Spring Boot]<br/><br/>Quản lý giỏ hàng & xử lý đơn hàng"]:::container
+        PaymentService["💳 Payment Service<br/>[Container: Spring Boot]<br/><br/>Xử lý thanh toán qua MoMo/COD"]:::container
+        AIService["🧠 AI Service<br/>[Container: Spring Boot]<br/><br/>Tư vấn sản phẩm thông minh bằng AI"]:::container
+        ChatService["💬 Chat Service<br/>[Container: Spring Boot]<br/><br/>Hỗ trợ chat khách hàng qua WebSocket"]:::container
+        NotificationService["🔔 Notification Service<br/>[Container: Spring Boot]<br/><br/>Gửi email tự động khi đặt/giao hàng"]:::container
+    end
+
+    %% Middleware
+    subgraph Middleware["Middleware Layer"]
+        RedisCache[("⚡ Redis Cache<br/>[Container: Redis]<br/><br/>Cache Catalog sản phẩm")]:::db
+        RabbitMQ[("✉️ RabbitMQ Broker<br/>[Container: RabbitMQ]<br/><br/>Hệ thống Message Broker trao đổi sự kiện")]:::queue
+    end
+
+    %% Databases (Rightmost)
+    subgraph Databases["Databases Layer"]
+        DB_Auth[("🗄️ Auth DB<br/>[Container: MySQL]<br/><br/>Lưu tài khoản & quyền")]:::db
+        DB_Product[("🗄️ Product DB<br/>[Container: MySQL]<br/><br/>Lưu sản phẩm & tồn kho")]:::db
+        DB_Order[("🗄️ Order DB<br/>[Container: MySQL]<br/><br/>Lưu đơn hàng & giỏ hàng")]:::db
+        DB_Payment[("🗄️ Payment DB<br/>[Container: MySQL]<br/><br/>Lưu lịch sử giao dịch")]:::db
+        DB_Chat[("🗄️ Chat DB<br/>[Container: MySQL]<br/><br/>Lưu tin nhắn chat")]:::db
+    end
+
+    %% External Systems
+    Gemini["🤖 Gemini AI API<br/>[External System]<br/><br/>API trợ lý AI bên thứ ba"]:::external
+    MoMo["💸 MoMo Gateway<br/>[External System]<br/><br/>Cổng thanh toán MoMo Sandbox"]:::external
+    MailServer["✉️ SMTP Mail Server<br/>[External System]<br/><br/>Hệ thống gửi thư (Gmail SMTP)"]:::external
+
+    %% Relations (Left to Right Flow)
+    Customer -->|"Sử dụng (HTTPS)"| SPA
+    Admin -->|"Quản trị & Chat (HTTPS)"| SPA
+
+    SPA -->|"Yêu cầu dữ liệu (HTTPS/JSON)"| Gateway
+    SPA -.->|"Kết nối Chat (WebSocket Port 8086)"| ChatService
+
+    Gateway -->|"/api/v1/auth/**"| AuthService
+    Gateway -->|"/api/v1/products/**"| ProductService
+    Gateway -->|"/api/v1/orders/**"| OrderService
+    Gateway -->|"/api/v1/payments/**"| PaymentService
+    Gateway -->|"/api/v1/ai/**"| AIService
+    Gateway -->|"/api/v1/chats/**"| ChatService
+
+    AuthService --> DB_Auth
+    ProductService --> DB_Product
+    OrderService --> DB_Order
+    PaymentService --> DB_Payment
+    ChatService --> DB_Chat
+
+    ProductService <-->|"Đọc/Ghi nhanh"| RedisCache
+    
+    %% Asynchronous Messaging
+    OrderService -->|"1. Publish StockUpdateEvent"| RabbitMQ
+    RabbitMQ -->|"2. Consume Update Stock"| ProductService
+    
+    PaymentService -->|"3. Publish PaymentStatusEvent"| RabbitMQ
+    RabbitMQ -->|"4a. Consume Payment Status"| OrderService
+    RabbitMQ -->|"4b. Consume Payment Status (Gửi Mail)"| NotificationService
+
+    OrderService -->|"5. Publish OrderStatusEvent"| RabbitMQ
+    RabbitMQ -->|"6a. Consume Order Status"| PaymentService
+    RabbitMQ -->|"6b. Consume Order Status (Gửi Mail)"| NotificationService
+
+    %% Direct queries from Notification Service
+    NotificationService -->|"7. REST GET /api/v1/orders/{id}"| OrderService
+    NotificationService -->|"8. REST GET /api/v1/auth/user/{username}"| AuthService
+
+    %% External APIs
+    AIService -->|"REST API Call"| Gemini
+    PaymentService -->|"Redirect / Verify Signature"| MoMo
+    NotificationService -->|"Gửi email (SMTP Port 587)"| MailServer
+
+    %% Styling Classes (Chuẩn màu sắc C4 Model)
+    classDef actor fill:#08427b,stroke:#073b6e,color:#ffffff,stroke-width:2px;
+    classDef container fill:#1168bd,stroke:#0f5ca8,color:#ffffff,stroke-width:2px;
+    classDef db fill:#1168bd,stroke:#0f5ca8,color:#ffffff,stroke-width:2px;
+    classDef queue fill:#1168bd,stroke:#0f5ca8,color:#ffffff,stroke-width:2px;
+    classDef external fill:#999999,stroke:#888888,color:#ffffff,stroke-width:2px;
+
+    %% Subgraph Styling
+    style Entry_Layer fill:none,stroke:#cccccc,stroke-width:1px,stroke-dasharray: 5 5;
+    style Services fill:none,stroke:#cccccc,stroke-width:1px,stroke-dasharray: 5 5;
+    style Middleware fill:none,stroke:#cccccc,stroke-width:1px,stroke-dasharray: 5 5;
+    style Databases fill:none,stroke:#cccccc,stroke-width:1px,stroke-dasharray: 5 5;
+        </div>
+    </div>
+
+</body>
+</html>
