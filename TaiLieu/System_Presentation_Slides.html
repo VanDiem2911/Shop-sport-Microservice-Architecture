@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Kiến Trúc Hệ Thống SportShop Microservices</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            theme: 'default',
+            startOnLoad: true,
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: true },
+            sequence: { useMaxWidth: true },
+            themeVariables: {
+                background: '#ffffff',
+                primaryColor: '#f1f5f9',
+                primaryTextColor: '#0f172a',
+                lineColor: '#64748b',
+                textColor: '#0f172a',
+                actorBkg: '#f8fafc',
+                actorBorder: '#cbd5e1',
+                actorTextColor: '#0f172a',
+                signalColor: '#64748b',
+                signalTextColor: '#475569',
+                labelBoxBkgColor: '#f1f5f9',
+                labelBoxBorderColor: '#cbd5e1',
+                labelTextColor: '#0f172a',
+                loopBkgColor: '#f8fafc',
+                noteBkgColor: '#fef08a',
+                noteBorderColor: '#facc15',
+                noteTextColor: '#854d0e'
+            }
+        });
+    </script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --accent-blue: #1a73e8;
+            --accent-purple: #7c3aed;
+            --accent-green: #16a34a;
+            --accent-orange: #ea580c;
+            --accent-red: #dc2626;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-glow: rgba(26, 115, 232, 0.08);
+            --card-glass: rgba(248, 250, 252, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(26, 115, 232, 0.04) 0%, transparent 40%);
+        }
+
+        /* Presentation Layout */
+        .presentation-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar navigation */
+        .sidebar {
+            width: 320px;
+            background: rgba(241, 245, 249, 0.95);
+            border-right: 1px solid rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            z-index: 10;
+            flex-shrink: 0;
+            height: 100%;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo-glow {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(26, 115, 232, 0.3);
+        }
+
+        .logo-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #0f172a, #475569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .toc-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 5px;
+        }
+
+        /* Custom Scrollbar for Sidebar */
+        .toc-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .toc-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 2px;
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+
+        .toc-item:hover {
+            color: var(--accent-blue);
+            background: rgba(0, 0, 0, 0.02);
+            border-color: rgba(0, 0, 0, 0.03);
+        }
+
+        .toc-item.active {
+            color: #ffffff;
+            background: linear-gradient(95deg, var(--accent-blue), var(--accent-purple));
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(26, 115, 232, 0.2);
+        }
+
+        .toc-num {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* Slide Content Area */
+        .slides-wrapper {
+            flex-grow: 1;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .slides-container {
+            flex-grow: 1;
+            position: relative;
+            width: 100%;
+            height: calc(100% - 70px);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 3rem 4rem;
+            opacity: 0;
+            transform: translateX(100px);
+            visibility: hidden;
+            transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        /* Typography & Decor */
+        .slide-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            padding-bottom: 1rem;
+            flex-shrink: 0;
+        }
+
+        .slide-tag {
+            background: rgba(26, 115, 232, 0.08);
+            border: 1px solid rgba(26, 115, 232, 0.2);
+            color: var(--accent-blue);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .slide-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #0f172a, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        /* Slide content styling */
+        .slide-body {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Content structures */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 35% 65%;
+            gap: 2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card-custom {
+            background: var(--card-glass);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 18px;
+            padding: 1.8rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card-custom::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-purple);
+        }
+
+        .card-custom.blue::before { background: var(--accent-blue); }
+        .card-custom.green::before { background: var(--accent-green); }
+        .card-custom.orange::before { background: var(--accent-orange); }
+        .card-custom.red::before { background: var(--accent-red); }
+
+        .card-custom h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-custom p, .card-custom li {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .card-custom ul {
+            padding-left: 1.2rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Diagrams styling */
+        .diagram-box {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            max-height: 600px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .diagram-box .mermaid {
+            max-width: 80%;
+            max-height: 85%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .diagram-box .mermaid svg {
+            max-width: 100% !important;
+            max-height: 100% !important;
+            height: auto !important;
+        }
+
+        /* Bottom Controls Bar */
+        .controls-bar {
+            height: 70px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            background: rgba(248, 250, 252, 0.95);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 3rem;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .btn-control {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            color: var(--text-primary);
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-control:hover:not(:disabled) {
+            background: rgba(26, 115, 232, 0.08);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .btn-control:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-indicator {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* Cover Slide Specific Styles */
+        .cover-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            padding: 0 5rem;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(26, 115, 232, 0.04) 0%, transparent 50%);
+        }
+
+        .cover-glow {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(26, 115, 232, 0.25);
+            margin-bottom: 2rem;
+            animation: pulse-cover 3s infinite;
+        }
+
+        .cover-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #475569 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cover-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin-bottom: 3.5rem;
+            line-height: 1.5;
+        }
+
+        .cover-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            width: 100%;
+            max-width: 900px;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            padding-top: 2rem;
+        }
+
+        .meta-item h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-blue);
+            margin-bottom: 6px;
+        }
+
+        .meta-item p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        @keyframes pulse-cover {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(26, 115, 232, 0.2); }
+            50% { transform: scale(1.08); box-shadow: 0 0 30px rgba(124, 90, 237, 0.35); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(26, 115, 232, 0.2); }
+        }
+
+        /* Tech Badges */
+        .tech-badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .tech-badge {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            color: var(--text-primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .tech-badge.core {
+            border-color: rgba(26, 115, 232, 0.3);
+            color: var(--accent-blue);
+            background: rgba(26, 115, 232, 0.02);
+        }
+
+        /* Clean Table */
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .table-custom th {
+            color: var(--accent-blue);
+            font-weight: 600;
+            text-align: left;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.08);
+            padding: 10px;
+        }
+
+        .table-custom td {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            padding: 10px;
+            color: var(--text-secondary);
+        }
+
+        .table-custom tr:hover td {
+            color: var(--text-primary);
+            background: rgba(0, 0, 0, 0.01);
+        }
+
+        .shortcut-tip {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            opacity: 0.6;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        
+        <!-- SIDEBAR INDEX -->
+        <div class="sidebar">
+            <div class="logo-area">
+                <div class="logo-glow"></div>
+                <span class="logo-title">SportShop Slidedeck</span>
+            </div>
+            <div class="toc-list" id="toc-list">
+                <!-- Javascript will populate this -->
+            </div>
+        </div>
+
+        <!-- MAIN SLIDE AREA -->
+        <div class="slides-wrapper">
+            <div class="slides-container" id="slides-container">
+                
+                <!-- SLIDE 1: COVER -->
+                <div class="slide cover-slide active" data-title="Mở đầu">
+                    <div class="cover-glow"></div>
+                    <h1 class="cover-title">HỆ THỐNG PHÂN PHỐI ĐỒ THỂ THAO<br/>SPORTSHOP MICROSERVICES</h1>
+                    <p class="cover-subtitle">Báo cáo bài tập lớn môn Kiến Trúc Thiết Kế Phần Mềm. Thiết kế hệ thống kiến trúc microservices độc lập, chịu tải, đồng bộ bất đồng bộ thông qua Gateway, RabbitMQ, Redis và Trợ lý AI.</p>
+                    
+                    <div class="cover-meta">
+                        <div class="meta-item">
+                            <h4>Công nghệ lõi</h4>
+                            <p>Spring Boot & React</p>
+                        </div>
+                        <div class="meta-item">
+                            <h4>Kiến trúc mẫu</h4>
+                            <p>Microservices (EDA)</p>
+                        </div>
+                        <div class="meta-item">
+                            <h4>Địa chỉ máy chủ (LAN)</h4>
+                            <p>192.168.100.99</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 2: OVERVIEW ARCHITECTURE -->
+                <div class="slide" data-title="Kiến trúc hệ thống">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Architecture Topology</span>
+                            <h2 class="slide-title">Mô Hình Kiến Trúc Microservices Hệ Thống</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom blue">
+                            <h3>⚙️ Thành phần Kiến trúc</h3>
+                            <p>Hệ thống chia tách rõ rệt vai trò của từng thành phần:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>React Frontend SPA</strong> (Port 5173): Giao diện người dùng động.</li>
+                                <li style="margin-top: 8px;"><strong>Spring Cloud Gateway</strong> (Port 8080): Điểm đón nhận request duy nhất, định tuyến API và giải quyết CORS.</li>
+                                <li style="margin-top: 8px;"><strong>5 Microservices Backend</strong>: AuthService, ProductService, OrderService, PaymentService, AIService, ChatService.</li>
+                                <li style="margin-top: 8px;"><strong>Bên thứ 3 & Message Queue</strong>: RabbitMQ (Đồng bộ hàng tồn), Redis (Lưu đệm cache), Google Gemini API (Trí tuệ nhân tạo).</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box">
+                            <div class="mermaid">
+graph TD
+    Client["React SPA Frontend<br/>Port 5173"]:::client -->|"Port 8080"| Gateway["Spring Cloud API Gateway<br/>Port 8080"]:::gateway
+    Gateway -->|"/auth/**"| Auth["AuthService<br/>Port 8081"]:::service
+    Gateway -->|"/products/**"| Product["ProductService<br/>Port 8082"]:::service
+    Gateway -->|"/orders/**"| Order["OrderService<br/>Port 8083"]:::service
+    Gateway -->|"/payments/**"| Payment["PaymentService<br/>Port 8084"]:::service
+    Gateway -->|"/ai/**"| AI["AIService<br/>Port 8085"]:::service
+    Gateway -->|"/chats/**"| Chat["ChatService<br/>Port 8086"]:::service
+
+    Product -->|"Caching"| Redis[("Redis Cache")]:::cache
+    Order -->|"Message Queue"| RabbitMQ[("RabbitMQ")]:::broker
+    RabbitMQ -.->|"Sync Stock"| Product
+
+    classDef client fill:#e0f2fe,stroke:#0284c7,stroke-width:1px,color:#0369a1;
+    classDef gateway fill:#f1f5f9,stroke:#0f172a,stroke-width:2px,color:#0f172a;
+    classDef service fill:#f8fafc,stroke:#3b82f6,stroke-width:1px,color:#1e3a8a;
+    classDef broker fill:#fff7ed,stroke:#ea580c,stroke-width:1.5px,color:#c2410c;
+    classDef cache fill:#fff1f2,stroke:#e11d48,stroke-width:1.5px,color:#9f1239;
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 3: DISTRIBUTED DATABASES -->
+                <div class="slide" data-title="Cơ sở dữ liệu phân tán">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Distributed Databases</span>
+                            <h2 class="slide-title">Mô Hình Cấu Trúc Database Phân Tán</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body">
+                        <div class="card-custom blue" style="flex-grow: 1;">
+                            <h3>🗄️ Database Per Service Pattern</h3>
+                            <p style="margin-bottom: 1rem;">Mỗi Microservice sở hữu riêng biệt một cơ sở dữ liệu MySQL để tránh phụ thuộc chặt (Loose Coupling), gia tăng hiệu năng đọc/ghi độc lập.</p>
+                            
+                            <table class="table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>Tên Database</th>
+                                        <th>Sở hữu bởi Service</th>
+                                        <th>Bảng thực thể (Tables)</th>
+                                        <th>Nội dung lưu trữ chính</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>auth_db</strong></td>
+                                        <td>AuthService (Port 8081)</td>
+                                        <td><code>users</code></td>
+                                        <td>Tài khoản, mật khẩu đã mã hóa BCrypt, vai trò (ROLE_USER, ROLE_ADMIN).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>product_db</strong></td>
+                                        <td>ProductService (Port 8082)</td>
+                                        <td><code>products, categories, reviews</code></td>
+                                        <td>Thông tin sản phẩm, số lượng tồn kho (stock), số lượng đã bán (soldQuantity).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>order_db</strong></td>
+                                        <td>OrderService (Port 8083)</td>
+                                        <td><code>orders, order_items, cart_items</code></td>
+                                        <td>Đơn hàng, chi tiết sản phẩm đơn, và giỏ hàng vĩnh viễn (Persistent Cart).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>payment_db</strong></td>
+                                        <td>PaymentService (Port 8084)</td>
+                                        <td><code>payments</code></td>
+                                        <td>Lịch sử giao dịch thanh toán, số tiền, phương thức giao dịch.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>chat_db</strong></td>
+                                        <td>ChatService (Port 8086)</td>
+                                        <td><code>chat_messages</code></td>
+                                        <td>Lịch sử tin nhắn trao đổi thời gian thực giữa Khách hàng và Admin.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 4: TECHNOLOGY STACK -->
+                <div class="slide" data-title="Công nghệ áp dụng">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Tech Stack</span>
+                            <h2 class="slide-title">Các Công Nghệ Áp Dụng Trong Dự Án</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-3">
+                        <div class="card-custom blue">
+                            <h3>⚛️ Frontend Technology</h3>
+                            <p><strong>React.js (Vite):</strong> Thư viện JS xây dựng giao diện nhanh, mượt.</p>
+                            <p style="margin-top: 8px;"><strong>Context API:</strong> Quản lý trạng thái đăng nhập và giỏ hàng toàn cục.</p>
+                            <p style="margin-top: 8px;"><strong>Axios Client:</strong> Gửi HTTP Requests tích hợp Interceptor đính kèm Token JWT tự động.</p>
+                        </div>
+                        <div class="card-custom purple">
+                            <h3>☕ Backend Service</h3>
+                            <p><strong>Spring Boot 3.2.4:</strong> Framework nền tảng của các microservices.</p>
+                            <p style="margin-top: 8px;"><strong>Spring Cloud Gateway:</strong> Quản lý định tuyến và lọc các luồng API tập trung.</p>
+                            <p style="margin-top: 8px;"><strong>Spring Data JPA:</strong> Tương tác cơ sở dữ liệu MySQL dễ dàng, tự tạo bảng tự động.</p>
+                        </div>
+                        <div class="card-custom green">
+                            <h3>🐳 Infrastructure & AI</h3>
+                            <p><strong>Redis:</strong> RAM caching cho danh mục sản phẩm, cải thiện tốc độ dưới 2ms.</p>
+                            <p style="margin-top: 8px;"><strong>RabbitMQ:</strong> Broker trung gian đồng bộ lượng tồn kho bất đồng bộ giữa các service.</p>
+                            <p style="margin-top: 8px;"><strong>Spring AI & Gemini API:</strong> Triển khai Trợ lý ảo tư vấn thông minh SportyAI.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 5: WORKFLOW - AUTHENTICATION -->
+                <div class="slide" data-title="WF1: Xác thực JWT">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Workflow 1</span>
+                            <h2 class="slide-title">Luồng Đăng Nhập & Bảo Mật JWT</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom blue">
+                            <h3>🔒 Bảo mật Stateless JWT</h3>
+                            <p>Cơ chế xác thực không lưu trạng thái (Stateless) hoạt động như sau:</p>
+                            <ul>
+                                <li style="margin-top: 8px;">Mật khẩu khách hàng lưu dưới dạng băm <strong>BCrypt</strong> an toàn ở <code>auth_db</code>.</li>
+                                <li style="margin-top: 8px;">Khi xác thực thành công, AuthService ký và tạo chuỗi <strong>JWT Token</strong>.</li>
+                                <li style="margin-top: 8px;">Token được lưu tại <code>localStorage</code> của Client.</li>
+                                <li style="margin-top: 8px;">Mọi API gửi đi tiếp theo sẽ được đính kèm Token qua Header <code>Authorization: Bearer [token]</code>.</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box">
+                            <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Khách hàng
+    participant React as React Frontend
+    participant Gateway as API Gateway
+    participant Auth as AuthService (8081)
+    participant DB as auth_db (MySQL)
+
+    User->>React: Nhập username, password -> Login
+    React->>Gateway: POST /api/v1/auth/login
+    Gateway->>Auth: Chuyển tiếp Request
+    Auth->>DB: Query User theo Username
+    DB-->>Auth: Trả về password hash (BCrypt)
+    Auth->>Auth: Kiểm tra và khớp password
+    Auth->>Auth: Tạo Token JWT (Ký số HS256)
+    Auth-->>React: Trả về Token + Username + Role
+    React->>React: Lưu Token vào LocalStorage
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 6: WORKFLOW - PERSISTENT CART -->
+                <div class="slide" data-title="WF2: Giỏ hàng Persistent">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Workflow 2</span>
+                            <h2 class="slide-title">Luồng Đồng Bộ Giỏ Hàng Vĩnh Viễn</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom green">
+                            <h3>🛒 Giỏ hàng Persistent (MySQL)</h3>
+                            <p>Để đảm bảo giỏ hàng không bị mất khi khách hàng đăng xuất hoặc đổi thiết bị, hệ thống áp dụng cơ chế đồng bộ Hybrid:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>Khi chưa đăng nhập:</strong> Sản phẩm được lưu trữ tạm thời trong <code>LocalStorage</code> của trình duyệt.</li>
+                                <li style="margin-top: 8px;"><strong>Khi đăng nhập thành công:</strong> React kích hoạt API gửi giỏ hàng tạm lên endpoint <code>/sync</code> của OrderService.</li>
+                                <li style="margin-top: 8px;"><strong>Backend gộp giỏ hàng (Merge):</strong> Kiểm tra gộp số lượng sản phẩm trùng nhau, lưu cố định vào bảng <code>cart_items</code> trong MySQL.</li>
+                                <li style="margin-top: 8px;">Xóa sạch giỏ hàng tạm ở LocalStorage của trình duyệt.</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box">
+                            <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Khách hàng
+    participant React as React Frontend
+    participant Gateway as API Gateway
+    participant Order as OrderService (8083)
+    participant DB as order_db (MySQL)
+
+    User->>React: Đăng nhập thành công
+    React->>Gateway: POST /orders/cart/sync (Kèm LocalCart)
+    Gateway->>Order: Định tuyến đến syncCart()
+    Order->>DB: Truy xuất cart_items cũ của user
+    Order->>Order: Gộp (Merge) sản phẩm trùng nhau
+    Order->>DB: Lưu các bản ghi đã gộp
+    Order-->>React: Trả về giỏ hàng đã đồng bộ
+    React->>React: Xóa LocalStorage['cart']
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 7: WORKFLOW - CHECKOUT & INVENTORY -->
+                <div class="slide" data-title="WF3: Đặt hàng & Trừ kho">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Workflow 3</span>
+                            <h2 class="slide-title">Luồng Đặt Hàng & Trừ Kho Realtime</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom purple">
+                            <h3>🛍️ Xử lý Thanh Toán & Kho Hàng</h3>
+                            <p>Quy trình đặt hàng liên kết nhiều microservices phối hợp nhịp nhàng:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>Bước 1:</strong> <code>OrderService</code> tiếp nhận và tạo bản ghi Đơn hàng với trạng thái <code>PENDING</code>.</li>
+                                <li style="margin-top: 8px;"><strong>Bước 2:</strong> <code>OrderService</code> gọi sang <code>ProductService</code> cập nhật giảm lượng tồn kho (stock) và tăng lượt mua (soldQuantity).</li>
+                                <li style="margin-top: 8px;"><strong>Bước 3:</strong> <code>OrderService</code> gọi sang <code>PaymentService</code> tạo hóa đơn thanh toán.</li>
+                                <li style="margin-top: 8px;"><strong>Bước 4:</strong> <code>AuthService</code> đồng bộ thông tin cá nhân (địa chỉ, số điện thoại mới) của user để làm hồ sơ mặc định.</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box">
+                            <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Khách hàng
+    participant React as React Frontend
+    participant Order as OrderService (8083)
+    participant Product as ProductService (8082)
+    participant Payment as PaymentService (8084)
+
+    User->>React: Nhập địa chỉ & bấm Đặt Hàng
+    React->>Order: POST /api/v1/orders
+    Order->>Product: PUT /products/{id}/increment-sold (Trừ kho, tăng lượng bán)
+    Order->>Payment: POST /api/v1/payments (Tạo giao dịch thanh toán)
+    Order-->>React: Trả về đơn hàng hoàn tất thành công
+    React-->>User: Hiển thị giao diện đặt hàng thành công
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 8: WORKFLOW - WEBSOCKET CHAT -->
+                <div class="slide" data-title="WF4: Realtime Chat">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Workflow 4</span>
+                            <h2 class="slide-title">Hỗ Trợ Trực Tuyến Qua WebSocket Chat</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom blue">
+                            <h3>💬 Realtime WebSocket Communication</h3>
+                            <p>Tính năng chat realtime giữa Khách hàng và Admin giúp tư vấn tức thời:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>Kết nối:</strong> Client mở kết nối trực tiếp đến <code>ws://192.168.100.99:8086/ws-chat</code> kèm username và vai trò (role).</li>
+                                <li style="margin-top: 8px;"><strong>Quản lý Session:</strong> <code>ChatWebSocketHandler</code> lưu trữ danh sách các session hoạt động vào bản đồ <code>ConcurrentHashMap</code> thread-safe.</li>
+                                <li style="margin-top: 8px;"><strong>Định tuyến tin nhắn:</strong>
+                                    <ul>
+                                        <li>Khách gửi -> Tự động chuyển tới tất cả Admin đang online.</li>
+                                        <li>Admin gửi -> Định tuyến chính xác đến session của khách hàng đích dựa trên username.</li>
+                                    </ul>
+                                </li>
+                                <li style="margin-top: 8px;"><strong>Lịch sử:</strong> Mọi cuộc trò chuyện được lưu cố định vào MySQL và load lại khi mở widget chat.</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box">
+                            <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Guest as Khách Hàng (Web)
+    participant Handler as ChatWebSocketHandler
+    actor Admin as Admin (Web)
+
+    Guest->>Handler: Kết nối ws://...&role=ROLE_USER
+    Admin->>Handler: Kết nối ws://...&role=ROLE_ADMIN
+    Note over Handler: Lưu session của Guest và Admin vào Map
+    
+    Guest->>Handler: Gửi tin nhắn chat JSON
+    Handler->>Handler: Lưu tin nhắn vào MySQL (chat_db)
+    Handler->>Admin: Đẩy tin nhắn realtime qua Session Admin
+    
+    Admin->>Handler: Gửi phản hồi JSON (receiver = Guest)
+    Handler->>Handler: Lưu tin nhắn vào MySQL
+    Handler->>Guest: Đẩy tin nhắn realtime qua Session Guest
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 9: WORKFLOW - GEMINI AI -->
+                <div class="slide" data-title="WF5: Trợ lý AI Gemini">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Workflow 5</span>
+                            <h2 class="slide-title">Trợ Lý Ảo SportyAI Tích Hợp Gemini API</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom purple">
+                            <h3>🤖 Trí tuệ nhân tạo thông minh</h3>
+                            <p>Ứng dụng trí tuệ nhân tạo để phục vụ khách hàng:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>Spring AI Integration:</strong> AIService tích hợp bộ thư viện Spring AI để giao tiếp chuẩn với các mô hình LLM.</li>
+                                <li style="margin-top: 8px;"><strong>Gemini Model:</strong> Sử dụng API của <strong>Google Gemini</strong> để xử lý truy vấn văn bản tiếng Việt.</li>
+                                <li style="margin-top: 8px;"><strong>Tính năng:</strong> Tư vấn chọn cỡ giày chạy bộ, gợi ý các dụng cụ thể thao phù hợp cho nam/nữ, hỗ trợ giải đáp thắc mắc về đơn hàng của cửa hàng.</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box">
+                            <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Khách hàng
+    participant Widget as Chat AI UI (React)
+    participant AI as AIService (8085)
+    participant Gemini as Google Gemini API
+
+    User->>Widget: Nhập câu hỏi "Gợi ý giày chạy bộ"
+    Widget->>AI: POST /api/v1/ai/chat (payload)
+    AI->>AI: Phân tích & chèn System Prompt
+    AI->>Gemini: Gọi API Gemini thông qua Spring AI Client
+    Gemini-->>AI: Trả về nội dung tư vấn dạng Markdown
+    AI-->>Widget: Trả về chuỗi Response văn bản
+    Widget-->>User: Hiển thị bong bóng chat sinh động
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 10: RABBITMQ EVENT-DRIVEN -->
+                <div class="slide" data-title="RabbitMQ Event-Driven">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Event-Driven Architecture</span>
+                            <h2 class="slide-title">Kiến Trúc Tách Biệt Nghiệp Vụ Qua RabbitMQ</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom orange">
+                            <h3>🐰 Giải pháp hàng đợi RabbitMQ</h3>
+                            <p>Bên cạnh gọi API trực tiếp, hệ thống dùng RabbitMQ để giao tiếp bất đồng bộ, gia tăng tính chịu tải:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>Tách biệt dịch vụ (Decoupling):</strong> Khi khách thanh toán, OrderService không cần đợi ProductService xử lý xong mà chỉ cần phát đi (Publish) một sự kiện "Đặt hàng thành công".</li>
+                                <li style="margin-top: 8px;"><strong>Độ tin cậy cao (Reliability):</strong> Tin nhắn được đưa vào hàng đợi RabbitMQ. Nếu ProductService tạm thời bị gián đoạn, tin nhắn vẫn được lưu trữ và sẽ được tiêu thụ (Consume) ngay khi service sống lại.</li>
+                                <li style="margin-top: 8px;"><strong>Hạ tải cơ sở dữ liệu:</strong> Giảm tải tức thời cho MySQL trong các khung giờ cao điểm (flash sale).</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box">
+                            <div class="mermaid">
+graph LR
+    Order["OrderService<br/>(Publisher)"] -->|"1. Publish Event<br/>[StockDecrementEvent]"| Exchange["Topic Exchange<br/>(RabbitMQ Broker)"]
+    Exchange -->|"2. Route to queue"| Queue["inventory-sync-queue"]
+    Queue -->|"3. Consume Asynchronously"| Product["ProductService<br/>(Consumer)"]
+    Product -->|"4. Update DB"| DB[("product_db MySQL")]
+
+    classDef service fill:#f8fafc,stroke:#3b82f6,stroke-width:1px,color:#1e3a8a;
+    classDef broker fill:#fff7ed,stroke:#ea580c,stroke-width:1.5px,color:#c2410c;
+    classDef db fill:#f1f5f9,stroke:#64748b,stroke-width:1px,color:#334155;
+    class Order,Product service;
+    class Exchange,Queue broker;
+    class DB db;
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 11: REDIS CACHING FLOW -->
+                <div class="slide" data-title="Redis Caching">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">Redis Caching</span>
+                            <h2 class="slide-title">Redis Caching & Tối Ưu Hóa Tốc Độ Tải</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom red">
+                            <h3>⚡ Cơ chế Caching trong ProductService</h3>
+                            <p>Để tối ưu trải nghiệm và giảm tải cho MySQL khi lượng người dùng lớn:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>@Cacheable:</strong> Lưu kết quả danh sách sản phẩm và danh mục sản phẩm vào RAM Redis. Các request tiếp theo được trả về trong <strong>&lt; 2ms</strong> mà không cần truy vấn MySQL.</li>
+                                <li style="margin-top: 8px;"><strong>@CacheEvict:</strong> Khi Admin chỉnh sửa sản phẩm hoặc khách hàng mua hàng làm thay đổi số tồn kho, cache cũ của sản phẩm sẽ bị tự động xóa bỏ (Evicted).</li>
+                                <li style="margin-top: 8px;"><strong>Xử lý lỗi Tuần tự hóa:</strong> Khắc phục lỗi nạp chậm của Hibernate (Lazy Loading) thông qua <code>@JsonIgnore</code> trên trường reviews giúp chuỗi lưu trữ JSON được đồng bộ hóa hoàn hảo.</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box">
+                            <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Client as Khách hàng
+    participant App as ProductService
+    participant Cache as Redis (RAM)
+    participant DB as MySQL (Disk)
+
+    Client->>App: Truy cập Trang chủ (Lấy SP)
+    App->>Cache: Kiểm tra xem có cache "products::all" không
+    alt Có Cache (Cache HIT)
+        Cache-->>App: Trả về JSON sản phẩm lưu trên RAM
+        App-->>Client: Hiển thị ngay lập tức (< 2ms)
+    else Không có Cache (Cache MISS)
+        Cache-->>App: Trả về null
+        App->>DB: Thực hiện SQL SELECT * FROM products
+        DB-->>App: Trả về danh sách sản phẩm
+        App->>Cache: Lưu danh sách vào Redis để dùng cho lần sau
+        App-->>Client: Hiển thị sản phẩm (~200ms)
+    end
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 12: CORS & GATEWAY SECURITY -->
+                <div class="slide" data-title="CORS & API Security">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">API Gateway Security</span>
+                            <h2 class="slide-title">Cơ Chế Bảo Mật API Gateway & CORS Policy</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom blue">
+                            <h3>🛡️ Cầu Nối API Gateway Bảo Mật</h3>
+                            <p>Các giải pháp bảo vệ tài nguyên trên hệ thống:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>Global CORS Config:</strong> Cho phép React Frontend từ IP và Domain bất kỳ (trong mạng LAN) gọi được API mà không bị trình duyệt chặn nhờ bộ lọc Cors ở API Gateway.</li>
+                                <li style="margin-top: 8px;"><strong>DedupeResponseHeader:</strong> Loại bỏ các Header trùng lặp <code>Access-Control-Allow-Origin</code> phát ra từ các microservices con, giúp trình duyệt không báo lỗi trùng lặp CORS.</li>
+                                <li style="margin-top: 8px;"><strong>Route Guard:</strong> Client sử dụng component <code>AdminRoute</code> kiểm duyệt chặt Token JWT và vai trò trước khi cho phép render giao diện Dashboard Admin.</li>
+                            </ul>
+                        </div>
+                        <div class="card-custom purple">
+                            <h3>⚙️ Cấu hình CORS ở Gateway</h3>
+                            <p>Thiết lập Cors ở file cấu hình API Gateway:</p>
+                            <pre style="background: #0d1117; padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); font-size: 0.8rem; margin-top: 10px; overflow-x: auto; color: #a5d6ff;"><code>spring:
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin...
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 13: SYSTEM RUN GUIDE -->
+                <div class="slide" data-title="Hướng dẫn khởi chạy">
+                    <div class="slide-header">
+                        <div>
+                            <span class="slide-tag">System Setup</span>
+                            <h2 class="slide-title">Hướng Dẫn Cài Đặt & Khởi Chạy Mạng Nội Bộ</h2>
+                        </div>
+                    </div>
+                    <div class="slide-body grid-2">
+                        <div class="card-custom green">
+                            <h3>🐳 Bước 1: Khởi động Docker & DB</h3>
+                            <p>Chạy các hạ tầng đệm thông qua Docker:</p>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>RabbitMQ:</strong>
+                                    <code style="display:block; background:#000; padding:6px; border-radius:6px; margin:5px 0; color:#39ff14; font-size:0.8rem;">docker run -d --name rabbitmq-sportshop -p 5672:5672 -p 15672:15672 rabbitmq:3-management</code>
+                                </li>
+                                <li style="margin-top: 8px;"><strong>Redis Server:</strong>
+                                    <code style="display:block; background:#000; padding:6px; border-radius:6px; margin:5px 0; color:#39ff14; font-size:0.8rem;">docker run -d --name redis-sportshop -p 6379:6379 redis:alpine</code>
+                                </li>
+                                <li style="margin-top: 8px;"><strong>MySQL:</strong> Đảm bảo bật MySQL cổng 3306 và đã import file <code>full_system_database.sql</code>.</li>
+                            </ul>
+                        </div>
+                        <div class="card-custom blue">
+                            <h3>☕ Bước 2: Khởi chạy các Dịch vụ</h3>
+                            <ul>
+                                <li style="margin-top: 8px;"><strong>Backend:</strong> Dùng IntelliJ IDEA mở thư mục dự án gốc. Đảm bảo biến môi trường <code>JAVA_HOME</code> trỏ tới JDK 17. Chạy lần lượt 6 microservices con, cuối cùng là <strong>GatewayService</strong>.</li>
+                                <li style="margin-top: 8px;"><strong>React Frontend:</strong> Di chuyển vào thư mục <code>shop-sport</code> và gõ lệnh:
+                                    <code style="display:block; background:#000; padding:6px; border-radius:6px; margin:5px 0; color:#39ff14; font-size:0.8rem;">npm run dev</code>
+                                </li>
+                                <li style="margin-top: 8px;">Mở trình duyệt trên máy khác cùng mạng LAN để test: <code>http://192.168.100.99:5173</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 14: THANK YOU -->
+                <div class="slide cover-slide" data-title="Kết thúc">
+                    <div class="cover-glow" style="background: linear-gradient(45deg, var(--accent-green), var(--accent-blue)); box-shadow: 0 0 20px rgba(22, 163, 74, 0.2);"></div>
+                    <h1 class="cover-title" style="background: linear-gradient(135deg, #0f172a 0%, #16a34a 50%, #15803d 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">XIN CẢM ƠN!</h1>
+                    <p class="cover-subtitle" style="font-size: 1.3rem;">Cảm ơn thầy và các bạn đã chú ý lắng nghe phần thuyết trình báo cáo đề tài hệ thống SportShop Microservices!</p>
+                    
+                    <div class="cover-meta" style="max-width: 600px;">
+                        <div class="meta-item" style="grid-column: span 3;">
+                            <p style="color: var(--accent-blue); font-size: 1.2rem;">Q&A - Hỏi và đáp câu hỏi phản biện</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTTOM NAVIGATION CONTROLS -->
+            <div class="controls-bar">
+                <button class="btn-control" id="btn-prev" onclick="prevSlide()">
+                    ◀ Slide Trước
+                </button>
+                <div class="slide-indicator">
+                    <span id="slide-num">1 / 14</span>
+                    <span class="shortcut-tip">(Mẹo: Dùng phím ◀ / ▶ hoặc Spacebar)</span>
+                </div>
+                <button class="btn-control" id="btn-next" onclick="nextSlide()">
+                    Slide Tiếp ▶
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const tocList = document.getElementById('toc-list');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const slideNum = document.getElementById('slide-num');
+
+        // Populate Sidebar TOC
+        slides.forEach((slide, index) => {
+            const title = slide.getAttribute('data-title') || `Slide ${index + 1}`;
+            const item = document.createElement('button');
+            item.className = `toc-item ${index === 0 ? 'active' : ''}`;
+            item.innerHTML = `<span class="toc-num">${(index + 1).toString().padStart(2, '0')}.</span> ${title}`;
+            item.onclick = () => showSlide(index);
+            tocList.appendChild(item);
+        });
+
+        const tocItems = document.querySelectorAll('.toc-item');
+
+        function showSlide(index) {
+            if (index < 0 || index >= slides.length) return;
+            
+            // Remove active classes
+            slides[currentSlide].classList.remove('active');
+            tocItems[currentSlide].classList.remove('active');
+            
+            // Update pointers
+            currentSlide = index;
+            
+            // Add active classes
+            slides[currentSlide].classList.add('active');
+            tocItems[currentSlide].classList.add('active');
+            
+            // Enable/disable buttons
+            btnPrev.disabled = currentSlide === 0;
+            btnNext.disabled = currentSlide === slides.length - 1;
+            
+            // Update page number
+            slideNum.innerHTML = `${currentSlide + 1} / ${slides.length} <span class="shortcut-tip">(Mẹo: Phím ◀ / ▶)</span>`;
+            
+            // Scroll active sidebar item into view
+            tocItems[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Re-render mermaid for visible slide
+            setTimeout(() => {
+                const activeSlide = slides[currentSlide];
+                const mermaidDivs = activeSlide.querySelectorAll('.mermaid');
+                mermaidDivs.forEach(div => {
+                    if (div.getAttribute('data-processed')) return;
+                    mermaid.init(undefined, div);
+                });
+            }, 100);
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Init controls state
+        btnPrev.disabled = true;
+
+        // Check URL parameter for slide index
+        const urlParams = new URLSearchParams(window.location.search);
+        const slideParam = urlParams.get('slide');
+        let initialSlide = 0;
+        if (slideParam) {
+            const parsed = parseInt(slideParam, 10);
+            if (!isNaN(parsed) && parsed >= 1 && parsed <= slides.length) {
+                initialSlide = parsed - 1;
+            }
+        }
+
+        // Render slide
+        showSlide(initialSlide);
+    </script>
+</body>
+</html>
